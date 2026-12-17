@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit request' if leave_request else 'New request' }}{% endblock %}
+{% block content %}
+<!-- UI-2b: Leave Form (FR-1, NFR-4) — used for both new and edit -->
+<div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap">
+  <form class="card card-pad" style="flex:1 1 520px;max-width:640px;display:flex;flex-direction:column;gap:22px"
+        method="post"
+        action="{{ url_for('edit_request', request_id=leave_request.request_id) if leave_request else url_for('new_request') }}"
+        novalidate>
+    <div>
+      <h1 style="font-size:26px">{{ 'Edit leave request' if leave_request else 'New leave request' }}</h1>
+      <p class="sub">Your manager will be notified to approve or reject it.</p>
+    </div>
+
+    {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+
+    <div class="field">
+      <label for="leave_type_id">Leave type</label>
+      <select id="leave_type_id" name="leave_type_id" required>
+        {% for t in leave_types %}
+          <option value="{{ t.leave_type_id }}" {% if form.leave_type_id|string == t.leave_type_id|string %}selected{% endif %}>{{ t.type_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="start_date">From</label>
+        <input id="start_date" name="start_date" type="date" required value="{{ form.start_date or '' }}">
+      </div>
+      <div class="field">
+        <label for="end_date">To</label>
+        <input id="end_date" name="end_date" type="date" required value="{{ form.end_date or '' }}">
+      </div>
+    </div>
+
+    <div class="calc" id="calc" data-balance="{{ employee.leave_balance }}">
+      <span>Days requested: <strong id="days">–</strong></span>
+      <span>Balance after approval: <strong id="after">–</strong></span>
+    </div>
+    <p id="client-error" class="flash flash-error" role="alert" hidden></p>
+
+    <div class="field">
+      <label for="reason">Reason</label>
+      <textarea id="reason" name="reason" rows="4" required>{{ form.reason or '' }}</textarea>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-outline" href="{{ url_for('employee_dashboard') }}">Cancel</a>
+      <button class="btn btn-primary" type="submit" id="submit">{{ 'Save changes' if leave_request else 'Submit request' }}</button>
+    </div>
+  </form>
+
+  <aside class="card card-pad" style="flex:0 1 320px;display:flex;flex-direction:column;gap:10px">
+    <h2 style="font-size:16px">Before you submit</h2>
+    <ul style="margin:0;padding-left:18px;line-height:1.7;color:#3A3F4B;font-size:14px">
+      <li>"To" can't be before "From"</li>
+      <li>Days can't exceed your balance ({{ employee.leave_balance|round(1)|string|replace('.0','') }} days)</li>
+      <li>No overlap with another request</li>
+      <li>A reason is required</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/leave_form.js') }}"></script>{% endblock %}

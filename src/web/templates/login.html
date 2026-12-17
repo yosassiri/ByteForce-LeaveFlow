@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · LeaveFlow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<!-- UI-1: Login View (NFR-3, NFR-1) -->
+<div class="login">
+  <section class="login-side">
+    <div class="brand" style="padding:0;color:#fff"><span class="logo">L</span>LeaveFlow</div>
+    <div>
+      <h1>Request leave<br>Get approved<br>Track your balance</h1>
+      <p>Employee Leave &amp; Permission Management System</p>
+    </div>
+    <p style="font-size:14px">Team ByteForce · Software Engineering 901341</p>
+  </section>
+
+  <section class="login-main">
+    <form class="login-form" method="post" action="{{ url_for('login') }}" novalidate>
+      <div>
+        <h2 style="font-size:28px;font-weight:700">Sign in</h2>
+        <p class="sub">Use the account given to you by HR.</p>
+      </div>
+
+      {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required value="{{ username or '' }}" placeholder="e.g. ahmad.ali">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" type="submit" style="height:48px">Sign in</button>
+      <p class="muted" style="margin:0;font-size:13px">Your role (Employee, Manager or Admin) is read from your account, and you are taken to your own screens.</p>
+    </form>
+  </section>
+</div>
+</body>
+</html>

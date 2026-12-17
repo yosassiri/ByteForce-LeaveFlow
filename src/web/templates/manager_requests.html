@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Pending requests{% endblock %}
+{% block content %}
+<!-- UI-3: Approval Screen (FR-2, FR-3, NFR-3) -->
+<div>
+  <h1>Pending requests</h1>
+  <p class="sub">Manager: {{ current_user.full_name }} · {{ pending|length }} request{{ '' if pending|length == 1 else 's' }} waiting for your decision</p>
+</div>
+
+<section class="card">
+  {% if pending %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Balance</th><th>Reason</th><th>Decision</th></tr></thead>
+      <tbody>
+      {% for r in pending %}
+        <tr>
+          <td style="font-weight:600">{{ r.employee_name }}</td>
+          <td>{{ r.type_name }}</td>
+          <td>{{ r.start_date }} → {{ r.end_date }}</td>
+          <td>{{ r.total_days|round(1)|string|replace('.0','') }}</td>
+          <td>{{ r.employee_balance|round(1)|string|replace('.0','') }} days</td>
+          <td class="muted" style="max-width:220px">{{ r.reason }}</td>
+          <td>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <form class="inline-form" method="post" action="{{ url_for('approve_request', request_id=r.request_id) }}">
+                <button class="btn btn-success" type="submit">Approve</button>
+              </form>
+              <a class="btn btn-danger" href="{{ url_for('manager_requests', reject=r.request_id) }}#reject">Reject</a>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">No requests are waiting for your decision.</p>
+  {% endif %}
+</section>
+
+{% if reject_request %}
+<section class="card card-pad" id="reject" style="max-width:560px;display:flex;flex-direction:column;gap:14px">
+  <h2>Reject request — {{ reject_request.employee_name }}</h2>
+  <form method="post" action="{{ url_for('reject_request', request_id=reject_request.request_id) }}" style="display:flex;flex-direction:column;gap:14px">
+    <div class="field">
+      <label for="reject_reason">Reason for rejection (sent to the employee)</label>
+      <textarea id="reject_reason" name="reject_reason" rows="3" required></textarea>
+    </div>
+    <div class="actions">
+      <a class="btn btn-outline" href="{{ url_for('manager_requests') }}">Back</a>
+      <button class="btn btn-danger-solid" type="submit">Confirm rejection</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

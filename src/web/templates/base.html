@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LeaveFlow{% endblock %} · LeaveFlow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" aria-label="Main menu">
+    <a class="brand" href="{{ url_for('home') }}"><span class="logo">L</span>LeaveFlow</a>
+
+    {% if current_user.role == 'Employee' %}
+      <a class="nav-link {% if active == 'dashboard' %}active{% endif %}" href="{{ url_for('employee_dashboard') }}">Dashboard</a>
+      <a class="nav-link {% if active == 'new_request' %}active{% endif %}" href="{{ url_for('new_request') }}">New request</a>
+    {% elif current_user.role == 'Manager' %}
+      <a class="nav-link {% if active == 'pending' %}active{% endif %}" href="{{ url_for('manager_requests') }}">Pending requests</a>
+    {% elif current_user.role == 'Admin' %}
+      <a class="nav-link {% if active == 'balances' %}active{% endif %}" href="{{ url_for('admin_balances') }}">Leave balances</a>
+      <a class="nav-link {% if active == 'reports' %}active{% endif %}" href="{{ url_for('admin_reports') }}">Reports</a>
+    {% endif %}
+
+    <div class="nav-spacer"></div>
+    <div class="nav-user">{{ current_user.full_name }} · {{ current_user.role }}</div>
+    <a class="nav-link" href="{{ url_for('logout') }}">Log out</a>
+  </nav>
+
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category if category in ['success', 'error', 'info'] else 'info' }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

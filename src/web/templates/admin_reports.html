@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Leave report{% endblock %}
+{% block content %}
+<!-- UI-4b: Admin – Leave Reports (FR-5, NFR-2) -->
+<div class="page-head">
+  <div>
+    <h1>Leave report</h1>
+    <p class="sub">Admin / Finance · approved leave per employee</p>
+  </div>
+  <form method="get" action="{{ url_for('admin_reports') }}" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+    <div class="field" style="gap:6px">
+      <label for="month" style="font-size:13px">Month</label>
+      <input id="month" name="month" type="month" value="{{ filters.month or '' }}" style="height:44px">
+    </div>
+    <div class="field" style="gap:6px">
+      <label for="employee_id" style="font-size:13px">Employee</label>
+      <select id="employee_id" name="employee_id" style="height:44px">
+        <option value="">All employees</option>
+        {% for e in employee_options %}
+          <option value="{{ e.employee_id }}" {% if filters.employee_id|string == e.employee_id|string %}selected{% endif %}>{{ e.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Show</button>
+    <button class="btn btn-outline" type="button" onclick="window.print()">Print</button>
+  </form>
+</div>
+
+<div class="stats">
+  <div class="card stat"><span class="stat-label">Total requests</span><span class="stat-value">{{ summary.total }}</span></div>
+  <div class="card stat"><span class="stat-label">Approved / Rejected</span><span class="stat-value">{{ summary.approved }} / {{ summary.rejected }}</span></div>
+  <div class="card stat"><span class="stat-label">Days taken</span><span class="stat-value">{{ summary.days_taken|round(1)|string|replace('.0','') }}</span></div>
+</div>
+
+<section class="card">
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Employee</th><th>Annual taken</th><th>Sick taken</th><th>Total taken (days)</th><th>Balance left (days)</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td style="font-weight:600">{{ r.full_name }}</td>
+          <td>{{ r.annual_taken|round(1)|string|replace('.0','') }}</td>
+          <td>{{ r.sick_taken|round(1)|string|replace('.0','') }}</td>
+          <td>{{ r.total_taken|round(1)|string|replace('.0','') }}</td>
+          <td>{{ r.balance_left|round(1)|string|replace('.0','') }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">No approved leave for these filters.</p>
+  {% endif %}
+</section>
+{% endblock %}
