@@ -1,106 +1,68 @@
+# LeaveFlow — Employee Leave & Permission Management System (Mini HR)
 
-LeaveFlow — Employee Leave & Permission Management System (Mini HR)
+**Team ByteForce · Software Engineering 901341 · Section S1 · Idea #17 · Al al-Bayt University**
 
-Team: ByteForce
+LeaveFlow is a small web system for leave requests. Employees request leave, their manager approves or rejects it, and the approved days are deducted from the employee's balance. An Admin (Finance) manages balances and views leave reports.
 
-نظام ويب بسيط لإدارة إجازات الموظفين وصلاحياتهم، يستبدل الورق وملفات Excel بعملية رقمية واضحة: الموظف يقدّم الطلب، المدير يوافق أو يرفض، والنظام يخصم الأيام من الرصيد تلقائياً.
+## Features (MVP)
 
-1. وصف المشكلة
+| Requirement | Feature |
+|---|---|
+| FR-1 | Employee submits a leave request (Pending); can edit or cancel it while Pending |
+| FR-2 | Direct manager approves or rejects (rejection needs a reason) |
+| FR-3 | Approved days are deducted from the balance once, in the same transaction |
+| FR-4 | Admin searches employees and sets their leave balance (0 – 9999.9) |
+| FR-5 | Admin views approved-leave reports filtered by month and employee |
+| NFR-1…5 | Clear messages, fast pages, hashed passwords and role checks, data integrity, runs anywhere with Python 3 |
 
-	•	بعض الشركات تستخدم الورق أو Excel لتسجيل إجازات الموظفين.
-	•	يواجه الموظف صعوبة في تقديم طلب الإجازة ومتابعته.
-	•	يتأخر قسم الموارد البشرية (HR) في مراجعة الطلبات والموافقة عليها.
-	•	تحدث أخطاء في حساب رصيد الإجازات.
+## Technologies (3-Tier)
 
-2. نطاق النظام (MVP — 4 أسابيع)
+- **UI:** HTML, CSS, JavaScript (Jinja2 templates) — `src/web/`
+- **Logic:** Python 3, Flask — `src/app.py` (routes, login and role checks) and `src/services.py` (business rules)
+- **Database:** SQLite — `database/schema.sql`, `database/seed.sql`; Oracle 21c version in `database/oracle/`
 
-الرمز	الوظيفة	الوصف
-FR-1	تقديم طلب إجازة	الموظف يحدد نوع الإجازة وتاريخ البداية والنهاية والسبب، ويتحقق النظام من صحة التواريخ وكفاية الرصيد
-FR-2	موافقة المدير	المدير المباشر يراجع الطلب ويوافق أو يرفض، ويُسجَّل القرار واسم المدير وتاريخه
-FR-3	خصم الرصيد تلقائياً	يُخصم عدد الأيام بعد الموافقة فقط، دون تكرار الخصم لنفس الطلب
-FR-4	إدارة الأرصدة	مسؤول المالية والإدارة يعرض أرصدة الموظفين ويعدّلها
-FR-5	تقارير الإجازات	تقارير حسب الموظف والحالة (مقبول / مرفوض / قيد الانتظار) والأرصدة المتبقية
+## Project structure
 
-نموذج التطوير (SDLC): Waterfall — لأن المتطلبات واضحة ومحددة مسبقاً ومراحل التنفيذ متسلسلة.
+```
+database/   schema.sql, seed.sql, oracle/
+docs/       BACKEND.md
+src/        app.py, services.py, db.py, web/templates, web/static
+tests/      test_services.py (unit), test_frontend.py (UI)
+```
 
-3. المستخدمون (Actors)
+## How to run
 
-الدور	الصلاحيات
-Employee	تقديم طلب إجازة، ومتابعة حالته، ومعرفة رصيده
-Manager	مراجعة طلبات الموظفين التابعين له والموافقة أو الرفض
-Admin / Finance	إدارة أرصدة الإجازات وعرض التقارير
-
-4. قاعدة البيانات
-
-الجدول	الغرض	أهم الحقول
-users	حسابات المستخدمين وأدوارهم	user_id, username, password_hash, role
-employees	بيانات الموظفين وأرصدتهم	employee_id, user_id, full_name, department, job_title, manager_id, leave_balance
-leave_types	أنواع الإجازات	leave_type_id, type_name, annual_allowance, description
-leave_requests	طلبات الإجازات وحالتها	request_id, employee_id, leave_type_id, start_date, end_date, total_days, reason, status, reviewed_by, decision_date
-
-السكريبتات موجودة في مجلد database/ (schema.sql لإنشاء الجداول، seed.sql لبيانات تجريبية، ومجلد oracle/ لنسخة Oracle).
-
-5. المتطلبات غير الوظيفية
-
-	•	Usability: واجهات بسيطة وواضحة دون حاجة لتدريب معقد.
-	•	Performance: النتائج والطلبات والأرصدة تظهر خلال ثوانٍ.
-	•	Security: صلاحيات حسب الدور، ولا يستطيع الموظف رؤية طلبات غيره أو تعديل الأرصدة.
-	•	Reliability: دقة واتساق البيانات ومنع تكرار خصم الرصيد.
-	•	Compatibility: يعمل على Chrome وEdge ومع أحجام الشاشات المختلفة.
-
-6. هيكل المشروع
-
-LeaveFlow/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── database/
-│   ├── schema.sql
-│   ├── seed.sql
-│   └── oracle/
-├── docs/
-│   └── BACKEND.md
-├── src/
-│   ├── app.py
-│   ├── services.py
-│   ├── db.py
-│   ├── auth.py            # اختياري: تسجيل الدخول والصلاحيات
-│   └── web/
-│       ├── templates/     # صفحات HTML
-│       └── static/
-│           ├── css/style.css
-│           └── js/leave_form.js
-└── tests/
-    └── test_services.py
-
-7. طريقة التشغيل
-
-	1.	استنساخ المستودع
-
-git clone <repository-url>
-cd LeaveFlow
-
-	2.	تثبيت المكتبات
-
+```bash
 pip install -r requirements.txt
+python src/app.py --init-db     # first time only: creates and fills the database
+python src/app.py               # open http://127.0.0.1:5000
+```
 
-	3.	إنشاء قاعدة البيانات — نفّذ database/schema.sql ثم database/seed.sql.
-	4.	تشغيل النظام
+Demo accounts (password `1234`): `ahmad.ali` (Employee), `sara.khaled` (Manager), `admin` (Admin).
 
-python src/app.py
+## How to test
 
-	5.	افتح المتصفح (Chrome أو Edge) على العنوان الذي يظهر في الطرفية.
+```bash
+pip install pytest
+python -m pytest tests -v
+```
 
-8. تشغيل الاختبارات
+Results at release: unit 12/12, UI 24/24, database 8/8, functional 5/5 — all passing.
 
-python -m pytest tests/
+## Quick user guide
 
-9. توزيع المهام على الفريق
+1. **Sign in** with your username and password. Wrong details show *"Wrong username or password."*
+2. **Employee:** press *New request*, choose type and dates, write a reason, press *Submit* → *"Your request was sent to your manager."* Edit or cancel a request from the dashboard while it is Pending.
+3. **Manager:** on *Pending requests* press *Approve*, or write a reason and press *Reject*.
+4. **Admin:** on *Leave balances* search by name or department and save a new balance; on *Reports* filter by month and employee.
+5. Opening a page of another role shows *"You do not have access to that page."*
 
-العضو	الرقم الجامعي	المساهمة
-يوسف ثائر أحمد العسيري	2350901001	قاعدة البيانات، جمع المتطلبات، وظيفة تقديم الطلب والتحقق من الرصيد، والتسليم النهائي
-فرح فتحي أحمد أبو عصبة	2300908079	الواجهة الخلفية (app.py, services.py, db.py)، متطلبات المدير وآلية الموافقة/الرفض
-مها محمد محمود عنبة	2300908132	الواجهة الأمامية (HTML / CSS / JS)، وقواعد خصم الرصيد التلقائي
-ريم عادل وجيه عبد الغني	2300902124	هذا الملف README.md، auth.py، وتقارير الإجازات ومخطط Use Case
-بكر محمد عبد الرؤوف حسان	2350908049	إدارة أرصدة الإجازات، دور Admin/Finance، والاختبارات (tests/)
+## Team and contribution
 
+| Member | ID | GitHub | Work |
+|---|---|---|---|
+| Yousef Thaer Al-Assiri (Leader) | 2350901001 | yosassiri | Database design, schema/seed/Oracle, DB tests, repository, Moodle |
+| Farah Fathi Abu Asba | 2300908079 | farahaboasba-hub | Backend: routes, business rules, db.py |
+| Maha Mohammad Anabeh | 2300908132 | Mahha04 | Frontend screens, CSS/JS, UI tests, user guide |
+| Baker Mohammad Hassan | 2350908049 | BakerHassan1 | Unit and functional testing |
+| Reem Adel Abdel-Ghani | 2300902124 | rreemadell | Requirements, 3-Tier design, login and role access, README |
